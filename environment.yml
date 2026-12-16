@@ -1,0 +1,13 @@
+name: nyc-shelters
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - openjdk=17
+  - pyspark=3.5
+  - pandas=2.2
+  - pyarrow
+  - matplotlib
+  - scipy
+  - jupyter
+  - ipykernel

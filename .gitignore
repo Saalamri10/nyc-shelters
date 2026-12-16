@@ -1,2 +1,11 @@
 /.quarto/
 **/*.quarto_ipynb
+
+# Data and local build files (the raw CSV is 3.8 GB, over GitHub limits)
+/data/raw/
+/data/clean/
+.DS_Store
+.ipynb_checkpoints/
+
+# Local Quarto build leftovers (the published copy is in docs/)
+/site_libs/

@@ -12,3 +12,10 @@ p {
 .sc {
   font-variant: small-caps;
 }
+
+/* Keep the PDF and repository links readable on the navy banner */
+.quarto-title-banner a,
+.quarto-title-banner a:visited {
+  color: #ffffff;
+  text-decoration: underline;
+}

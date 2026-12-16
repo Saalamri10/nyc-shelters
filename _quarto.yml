@@ -1,15 +1,13 @@
 project:
   type: manuscript
   output-dir: docs
+  resources:
+    - .nojekyll
 
 manuscript:
   article: index.qmd
   code-links:
     - repo
-    - text: Use This Template
-      icon: box-arrow-up-right
-      href: https://github.com/new?template_name=dsan5650-project-deconfounding&template_owner=jpowerj
-      target: _blank
 
 format:
   html:
@@ -17,4 +15,9 @@ format:
     number-sections: true
     css: "./style.css"
     mainfont: "Caslon, serif"
-  pdf: default
+    fig-format: svg
+  pdf:
+    number-sections: true
+    fig-format: pdf
+    fig-pos: H
+    notebook-links: false

@@ -1,0 +1,15 @@
+{
+  "rows": 111000,
+  "distinct_ids": 111000,
+  "synthetic_rows": 111000,
+  "first_date": "2026-02-14",
+  "last_date": "2026-11-11",
+  "distinct_dates": 271,
+  "families_without_children": 0,
+  "nonfamilies_with_children": 0,
+  "followup_mismatch": 0,
+  "min_needs": 4,
+  "max_needs": 4,
+  "repeated_need": 0,
+  "total_nulls": 0
+}

@@ -1,0 +1,4 @@
+household_type,intakes,children,min_age,median_age,max_age,p25_unstable_days,median_unstable_days,p75_unstable_days
+Single adult,77700,0,18,44.0,70,44.0,86.0,128.0
+Family with children,22200,44469,23,35.0,48,44.0,87.0,129.0
+Young adult,11100,0,18,44.0,70,43.0,86.0,129.0

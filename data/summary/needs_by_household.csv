@@ -1,0 +1,25 @@
+need,household_type,count
+benefits screening,Family with children,11054
+benefits screening,Single adult,38725
+benefits screening,Young adult,5652
+clothing,Family with children,11162
+clothing,Single adult,39062
+clothing,Young adult,5531
+hygiene supplies,Family with children,11038
+hygiene supplies,Single adult,38821
+hygiene supplies,Young adult,5562
+identification replacement,Family with children,11026
+identification replacement,Single adult,38838
+identification replacement,Young adult,5599
+laundry access,Family with children,11163
+laundry access,Single adult,38816
+laundry access,Young adult,5500
+meals,Family with children,11109
+meals,Single adult,38942
+meals,Young adult,5585
+phone access,Family with children,11164
+phone access,Single adult,38791
+phone access,Young adult,5553
+transportation assistance,Family with children,11084
+transportation assistance,Single adult,38805
+transportation assistance,Young adult,5418
