@@ -18,3 +18,7 @@ quarto render                   # HTML and PDF in docs/
 ```
 
 The CSVs in `data/summary/` are committed, so `quarto render` works without the raw file or Java.
+
+## Slides
+
+`quarto render slides.qmd` builds `slides.pptx` from the charts the report saves in `images/`. Re-rendering overwrites `slides.pptx`, so save hand-edited copies under another name.

@@ -308,35 +308,44 @@ background: #041e42;
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"grid.color"</span>: GRID, <span class="st">"grid.linewidth"</span>: <span class="fl">0.8</span>,</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>})</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>checks <span class="op">=</span> json.load(<span class="bu">open</span>(<span class="st">"data/summary/checks.json"</span>))</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/daily_intakes.csv"</span>, parse_dates<span class="op">=</span>[<span class="st">"intake_date"</span>], index_col<span class="op">=</span><span class="st">"intake_date"</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/household_profile.csv"</span>, index_col<span class="op">=</span><span class="st">"household_type"</span>).loc[TYPES]</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>needs <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/needs_by_household.csv"</span>)</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>reasons <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/reason_profile.csv"</span>)</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> daily.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>n_rows <span class="op">=</span> <span class="bu">int</span>(total.<span class="bu">sum</span>())</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>trend <span class="op">=</span> stats.linregress(np.arange(<span class="bu">len</span>(total)), total)</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>weekday <span class="op">=</span> stats.f_oneway(<span class="op">*</span>[g <span class="cf">for</span> _, g <span class="kw">in</span> total.groupby(total.index.dayofweek)])</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>even <span class="op">=</span> stats.chisquare(total)</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>fam_share <span class="op">=</span> daily[<span class="st">"Family with children"</span>] <span class="op">/</span> total</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>fam_trend <span class="op">=</span> stats.linregress(np.arange(<span class="bu">len</span>(total)), fam_share)</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co"># One adult per intake is the minimum; the file does not count additional adults.</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>people <span class="op">=</span> profile[<span class="st">"intakes"</span>] <span class="op">+</span> profile[<span class="st">"children"</span>]</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>intake_share <span class="op">=</span> profile[<span class="st">"intakes"</span>] <span class="op">/</span> n_rows <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>people_share <span class="op">=</span> people <span class="op">/</span> people.<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>need_share <span class="op">=</span> needs.pivot(index<span class="op">=</span><span class="st">"need"</span>, columns<span class="op">=</span><span class="st">"household_type"</span>, values<span class="op">=</span><span class="st">"count"</span>)[TYPES]</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>need_total <span class="op">=</span> need_share.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> n_rows <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>need_counts <span class="op">=</span> need_share.copy()</span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>need_share <span class="op">=</span> need_share <span class="op">/</span> profile[<span class="st">"intakes"</span>] <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>need_p <span class="op">=</span> {</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    n: stats.chi2_contingency([need_counts.loc[n], profile[<span class="st">"intakes"</span>] <span class="op">-</span> need_counts.loc[n]])[<span class="dv">1</span>]</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> need_counts.index</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> save_for_slides(fig, name):</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Save a compact PNG copy (relatively larger text) for slides.qmd, then restore the size."""</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    size <span class="op">=</span> fig.get_size_inches().copy()</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    fig.set_size_inches(<span class="fl">5.8</span>, <span class="fl">3.7</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    fig.tight_layout()</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    fig.savefig(<span class="ss">f"images/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">.png"</span>, dpi<span class="op">=</span><span class="dv">220</span>, facecolor<span class="op">=</span><span class="st">"white"</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    fig.set_size_inches(size)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>checks <span class="op">=</span> json.load(<span class="bu">open</span>(<span class="st">"data/summary/checks.json"</span>))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/daily_intakes.csv"</span>, parse_dates<span class="op">=</span>[<span class="st">"intake_date"</span>], index_col<span class="op">=</span><span class="st">"intake_date"</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/household_profile.csv"</span>, index_col<span class="op">=</span><span class="st">"household_type"</span>).loc[TYPES]</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>needs <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/needs_by_household.csv"</span>)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>reasons <span class="op">=</span> pd.read_csv(<span class="st">"data/summary/reason_profile.csv"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> daily.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>n_rows <span class="op">=</span> <span class="bu">int</span>(total.<span class="bu">sum</span>())</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>trend <span class="op">=</span> stats.linregress(np.arange(<span class="bu">len</span>(total)), total)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>weekday <span class="op">=</span> stats.f_oneway(<span class="op">*</span>[g <span class="cf">for</span> _, g <span class="kw">in</span> total.groupby(total.index.dayofweek)])</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>even <span class="op">=</span> stats.chisquare(total)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>fam_share <span class="op">=</span> daily[<span class="st">"Family with children"</span>] <span class="op">/</span> total</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>fam_trend <span class="op">=</span> stats.linregress(np.arange(<span class="bu">len</span>(total)), fam_share)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co"># One adult per intake is the minimum; the file does not count additional adults.</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>people <span class="op">=</span> profile[<span class="st">"intakes"</span>] <span class="op">+</span> profile[<span class="st">"children"</span>]</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>intake_share <span class="op">=</span> profile[<span class="st">"intakes"</span>] <span class="op">/</span> n_rows <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>people_share <span class="op">=</span> people <span class="op">/</span> people.<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>need_share <span class="op">=</span> needs.pivot(index<span class="op">=</span><span class="st">"need"</span>, columns<span class="op">=</span><span class="st">"household_type"</span>, values<span class="op">=</span><span class="st">"count"</span>)[TYPES]</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>need_total <span class="op">=</span> need_share.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> n_rows <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>need_counts <span class="op">=</span> need_share.copy()</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>need_share <span class="op">=</span> need_share <span class="op">/</span> profile[<span class="st">"intakes"</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>need_p <span class="op">=</span> {</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    n: stats.chi2_contingency([need_counts.loc[n], profile[<span class="st">"intakes"</span>] <span class="op">-</span> need_counts.loc[n]])[<span class="dv">1</span>]</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> need_counts.index</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
-<div id="f549bc87" class="cell markdown">
+<div id="e97f51a1" class="cell markdown">
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
 <p>Emergency shelter intake logs record who asks for shelter, when, and what they need on arrival. This project analyzes the course file <code>nyc-shelters/intake_log.csv</code> and asks three questions:</p>
@@ -391,8 +400,9 @@ background: #041e42;
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.plot(hi, total.<span class="bu">max</span>(), <span class="st">"o"</span>, ms<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span>BLUE, mec<span class="op">=</span><span class="st">"white"</span>, mew<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="ss">f"</span><span class="sc">{</span>hi<span class="sc">:</span><span class="op">%</span>b<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>hi<span class="sc">.</span>day<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>total<span class="sc">.</span><span class="bu">max</span>()<span class="sc">}</span><span class="ss">"</span>, (hi, total.<span class="bu">max</span>()), xytext<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>), textcoords<span class="op">=</span><span class="st">"offset points"</span>)</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower left"</span>, ncols<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>save_for_slides(fig, <span class="st">"fig-daily"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="fig-daily" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of daily shelter intakes. Daily values vary between about 340 and 470, and the 7-day average stays close to 410 throughout.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -406,7 +416,7 @@ Figure&nbsp;1: Daily intakes and their centered 7-day average, February 14 to No
 </div>
 </div>
 </div></div>
-<div id="5635b19d" class="cell markdown">
+<div id="67c73c56" class="cell markdown">
 <p>The log averages 410 intakes per day, ranging from 342 to 473 (<a href="#fig-daily" class="quarto-xref">Figure&nbsp;1</a>). Neither a linear trend over the period (p = 0.18) nor differences between days of the week (p = 0.42) are statistically significant.</p>
 <p>Day-to-day variation is slightly larger than expected if intakes were spread evenly at random across the 271 days (chi-square p = 0.007). The difference is small, and no season or weekday accounts for it.</p>
 <section id="sec-families" class="level3" data-number="3.2">
@@ -427,8 +437,9 @@ Figure&nbsp;1: Daily intakes and their centered 7-day average, February 14 to No
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_locator(mdates.MonthLocator())</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">"%b"</span>))</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"x"</span>, visible<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>save_for_slides(fig, <span class="st">"fig-weekly"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="fig-weekly" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three nearly flat lines: single adults near 287 intakes per day, families with children near 82, and young adults near 41.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -442,7 +453,7 @@ Figure&nbsp;2: Average daily intakes by household type, by week. The partial fin
 </div>
 </div>
 </div></div>
-<div id="37607273" class="cell markdown">
+<div id="c6d08f94" class="cell markdown">
 <p>Single adults account for 70% of intakes, families with children for 20%, and clients labeled “young adult” for 10%. The order never changes during the period (<a href="#fig-weekly" class="quarto-xref">Figure&nbsp;2</a>). The family share rises by about 1.2 percentage points from start to end (linear trend, p = 0.009), which is small next to its ordinary daily variation.</p>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="cell-fig-people" class="cell" data-execution_count="4">
@@ -459,8 +470,9 @@ Figure&nbsp;2: Average daily intakes by household type, by week. The partial fin
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(<span class="kw">lambda</span> v, _: <span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:.0f}</span><span class="ss">%"</span>)</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, visible<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower right"</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>save_for_slides(fig, <span class="st">"fig-people"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="fig-people" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Grouped bars. Families with children are 20 percent of intakes and 43 percent of people. Single adults are 70 percent of intakes and 50 percent of people. Young adults are 10 percent of intakes and 7 percent of people.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -474,7 +486,7 @@ Figure&nbsp;3: Household types as a share of intakes and of people arriving. Peo
 </div>
 </div>
 </div></div>
-<div id="1d487376" class="cell markdown">
+<div id="24e350c5" class="cell markdown">
 <p>Counting intakes understates families, because one family intake covers several people. The 22,200 family intakes include 44,469 children, an average of 2.0 each. Counting one adult per intake, families make up at least 43% of the people arriving (<a href="#fig-people" class="quarto-xref">Figure&nbsp;3</a>).</p>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div class="cell" data-execution_count="5">
@@ -535,7 +547,7 @@ Table&nbsp;1: Client age and reported days of housing instability, by household 
 </figure>
 </div></div>
 </div></div>
-<div id="38424965" class="cell markdown">
+<div id="4264f676" class="cell markdown">
 <p><a href="#tbl-profile" class="quarto-xref">Table&nbsp;1</a> shows that the groups report nearly the same time without stable housing. It also reveals a problem: clients labeled “young adult” range in age from 18 to 70, with the same median age as single adults. The label does not identify young people in this file and should not be read that way.</p>
 <section id="sec-needs" class="level3" data-number="3.3">
 <h3 data-number="3.3" class="anchored" data-anchor-id="sec-needs"><span class="header-section-number">3.3</span> Immediate needs do not depend on household type</h3>
@@ -556,9 +568,11 @@ Table&nbsp;1: Client age and reported days of housing instability, by household 
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>ax.grid(visible<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> edge <span class="kw">in</span> np.arange(<span class="bu">len</span>(order) <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> <span class="fl">0.5</span>:</span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    ax.axhline(edge, color<span class="op">=</span>GRID, lw<span class="op">=</span><span class="fl">0.8</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower center"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">1.0</span>), ncols<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower center"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.4</span>, <span class="fl">1.0</span>), ncols<span class="op">=</span><span class="dv">3</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>          columnspacing<span class="op">=</span><span class="fl">1.0</span>, handletextpad<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>save_for_slides(fig, <span class="st">"fig-needs"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="fig-needs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot plot of eight needs for three household types. Every dot lies between about 48.8 and 51 percent, close to the 50 percent reference line.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -572,7 +586,7 @@ Figure&nbsp;4: Share of intakes requesting each immediate need, by household typ
 </div>
 </div>
 </div></div>
-<div id="1b27da0f" class="cell markdown">
+<div id="c07ee4a9" class="cell markdown">
 <p>Every intake lists exactly four different needs from the same set of eight. Each need appears in 49.8% to 50.2% of intakes, and the household types are nearly identical (<a href="#fig-needs" class="quarto-xref">Figure&nbsp;4</a>). None of the eight needs differs significantly by household type at the 5% level (smallest chi-square p = 0.08).</p>
 <p>This is what random selection would produce: choosing four of eight needs gives each a 50% chance. Families are no more likely than single adults to request laundry access or meals, which suggests the needs were assigned without regard to household.</p>
 <section id="sec-limits" class="level2" data-number="4">
@@ -668,7 +682,7 @@ Table&nbsp;2: The ten fixed combinations in the file. Each has exactly 11,100 re
 </figure>
 </div></div>
 </div></div>
-<div id="ca2bd59a" class="cell markdown">
+<div id="3ac405c0" class="cell markdown">
 <p><strong>There is no shelter identifier.</strong> No column names or numbers a facility, and <code>program_type</code> is “Emergency Shelter” in every record. Shelters cannot be compared, so the file cannot show which are fullest.</p>
 <p><strong>There are no exit dates.</strong> Each record has an intake date but nothing showing when, or whether, the client left.</p>
 <p><strong>Occupancy therefore cannot be calculated.</strong> Occupancy on a given day is the number of people who have arrived and not yet left. If the log stored each stay with a start and end date, as in a type 2 slowly changing dimension <span class="citation" data-cites="kimball_data_2013">(<a href="#ref-kimball_data_2013" role="doc-biblioref">Kimball and Ross 2013</a>)</span>, a client would count toward every day between the two, and open stays would carry a placeholder end date such as <code>9999-12-31</code>. This file has no end date and no such placeholder.</p>

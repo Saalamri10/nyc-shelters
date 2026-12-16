@@ -1,0 +1,148 @@
+---
+title: "Shelter Intake Patterns in a Synthetic NYC Intake Log"
+subtitle: "DSAN 6000 Final Project"
+author: "Sarah Alamri, Georgetown University"
+date: 2026-12-16
+date-format: "MMMM D, YYYY"
+format:
+  pptx:
+    reference-doc: assets/slides-template.pptx
+    slide-level: 2
+---
+
+<!--
+Render with: quarto render slides.qmd
+The charts in images/ are saved by index.qmd, so render the report first if the data changes.
+-->
+
+## What can an intake log tell us about shelter demand?
+
+- **Daily intakes:** how do they change over time?
+- **Households:** how do families compare with individuals?
+- **Needs:** what do clients ask for on arrival?
+- **Data:** 111,000 synthetic intakes, Feb–Nov 2026 (3.8 GB)
+
+::: {.notes}
+Hi, I'm Sarah Alamri, and this is my DSAN 6000 final project.
+
+I analyzed a log of emergency shelter intakes. An intake is the first record made when someone arrives asking for shelter.
+
+I asked three questions: how daily intakes change over time, how families compare with individuals, and what people need when they arrive.
+
+The file has 111,000 intakes over about nine months. One important point up front: the data is synthetic. Every row is marked that way, so my results describe this file, not real New Yorkers.
+:::
+
+## PySpark cut 3.8 GB down to 2 MB
+
+- **Parse:** read multi-line notes as single fields
+- **Drop:** remove embedded photos, about 94% of the file
+- **Check:** 111,000 unique IDs, no missing values
+- **Count:** use `explode` to turn each needs list into rows
+
+::: {.notes}
+I used PySpark to process the file in four steps.
+
+First, parsing. The notes contain line breaks, so I told Spark to treat quoted text as one field. Otherwise one intake would split into many broken rows.
+
+Second, I dropped what I didn't need. About 94 percent of the file was photos stored as text. Removing those, the notes, and the names took it from 3.8 gigabytes to about 2 megabytes.
+
+Third, I checked quality: every ID is unique, and nothing is missing.
+
+Last, each intake lists its needs in one text field. I split that list and used explode to make one row per need, so I could count them.
+:::
+
+## Daily intakes hold steady at about 410
+
+:::: {.columns}
+::: {.column}
+![](images/fig-daily.png){fig-alt="Line chart of daily intakes with a 7-day average that stays close to 410."}
+:::
+::: {.column}
+- Range: 342 to 473 a day
+- No significant trend
+- No weekday pattern
+:::
+::::
+
+::: {.notes}
+The first finding is that intakes are steady.
+
+The light line is each day, and the dark line is the seven-day average. The log averages about 410 intakes a day. The lowest day is 342 and the highest is 473, on May 27.
+
+I tested for a trend over time and for differences between weekdays. Neither was statistically significant.
+:::
+
+## Families are 20% of intakes but at least 43% of people
+
+:::: {.columns}
+::: {.column}
+![](images/fig-people.png){fig-alt="Bar chart. Families with children are 20 percent of intakes and 43 percent of people."}
+:::
+::: {.column}
+- 22,200 family intakes
+- 44,469 children
+- Counts one adult per intake
+:::
+::::
+
+::: {.notes}
+This is the main finding. Look at the middle pair of bars.
+
+Families with children are only 20 percent of intakes. But each family intake brings about two children, so families are at least 43 percent of the people arriving.
+
+I say "at least" because the file doesn't record other adults in the family. I counted one adult per intake, so the true share could only be higher.
+
+So counting intakes and counting people give very different pictures.
+:::
+
+## Needs look the same for every household type
+
+:::: {.columns}
+::: {.column}
+![](images/fig-needs.png){fig-alt="Dot plot. All eight needs sit close to 50 percent for all three household types."}
+:::
+::: {.column}
+- Each need: about 50% of intakes
+- No significant differences
+- Matches random assignment
+:::
+::::
+
+::: {.notes}
+The third finding is about immediate needs, such as meals, clothing, and phone access.
+
+Each dot is one household type. Notice that the axis only runs from 46 to 54 percent, so these gaps are tiny. Everything sits close to 50 percent.
+
+Every intake lists four needs out of eight, so 50 percent is what you'd get by picking at random. That tells us more about how the data was generated than about what families need.
+:::
+
+## The file cannot measure shelter occupancy
+
+- **Synthetic:** results do not describe real New Yorkers
+- **No shelter ID:** shelters cannot be compared
+- **No exit dates:** arrivals are known, departures are not
+- **Guessing fails:** 10-day stays imply about 4,100 households, 100-day stays about 41,000
+
+::: {.notes}
+I originally planned to measure occupancy: how full each shelter is on each day. This file can't answer that.
+
+There is no shelter ID, so I can't compare shelters. And there are no exit dates. Occupancy means people who have arrived and not yet left, and I only know when they arrived.
+
+I could have assumed a length of stay, but the answer would depend on my guess. A 10-day stay gives about 4,100 households in shelter at once. A 100-day stay gives about 41,000.
+:::
+
+## Takeaway: count people, not just intakes
+
+- Intakes alone understate families
+- Checking the data first changed the question
+- Next step: add shelter IDs and exit dates to measure occupancy
+
+::: {.notes}
+My main takeaway is to count people, not just intakes. One family intake can mean three or more people who need a place to sleep. That holds even though this data is synthetic.
+
+I also learned to check the data before committing to a question. Looking at the actual columns changed my project from occupancy to intakes.
+
+With a shelter ID and an exit date, the same PySpark pipeline could be extended to measure occupancy.
+
+Thank you. I'm happy to take questions.
+:::

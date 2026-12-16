@@ -44,6 +44,15 @@ plt.rcParams.update({
     "grid.color": GRID, "grid.linewidth": 0.8,
 })
 
+def save_for_slides(fig, name):
+    """Save a compact PNG copy (relatively larger text) for slides.qmd, then restore the size."""
+    size = fig.get_size_inches().copy()
+    fig.set_size_inches(5.8, 3.7)
+    fig.tight_layout()
+    fig.savefig(f"images/{name}.png", dpi=220, facecolor="white")
+    fig.set_size_inches(size)
+
+
 checks = json.load(open("data/summary/checks.json"))
 daily = pd.read_csv("data/summary/daily_intakes.csv", parse_dates=["intake_date"], index_col="intake_date")
 profile = pd.read_csv("data/summary/household_profile.csv", index_col="household_type").loc[TYPES]
@@ -131,6 +140,7 @@ hi = total.idxmax()
 ax.plot(hi, total.max(), "o", ms=8, color=BLUE, mec="white", mew=2)
 ax.annotate(f"{hi:%b} {hi.day}: {total.max()}", (hi, total.max()), xytext=(8, 4), textcoords="offset points")
 ax.legend(frameon=False, loc="lower left", ncols=2)
+save_for_slides(fig, "fig-daily")
 plt.tight_layout()
 plt.show()
 ```
@@ -158,6 +168,7 @@ ax.set_ylabel("Average intakes per day")
 ax.xaxis.set_major_locator(mdates.MonthLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
 ax.grid(axis="x", visible=False)
+save_for_slides(fig, "fig-weekly")
 plt.tight_layout()
 plt.show()
 ```
@@ -181,6 +192,7 @@ ax.set_xlim(0, 80)
 ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
 ax.grid(axis="y", visible=False)
 ax.legend(frameon=False, loc="lower right")
+save_for_slides(fig, "fig-people")
 plt.tight_layout()
 plt.show()
 ```
@@ -218,7 +230,9 @@ ax.set_xlabel("Share of intakes requesting this need")
 ax.grid(visible=False)
 for edge in np.arange(len(order) - 1) + 0.5:
     ax.axhline(edge, color=GRID, lw=0.8, zorder=0)
-ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=3)
+ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.4, 1.0), ncols=3,
+          columnspacing=1.0, handletextpad=0.2)
+save_for_slides(fig, "fig-needs")
 plt.tight_layout()
 plt.show()
 ```
